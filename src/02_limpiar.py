@@ -82,7 +82,7 @@ SIN_MINUSCULAS = re.compile(r"^[^a-záéíóúüñ]+$")
 # Viñetas de las notas del transcriptor ("  * En el texto, las cursivas ...").
 VINETA = re.compile(r"^\s*\*\s+\S")
 # Fe de erratas: "texto original=> texto corregido {pg 297}".
-ERRATA = re.compile(r"=>|\{pg \d+\}")
+ERRATA = re.compile(r"=>|→|\{pg \d+\}")
 # Separadores de escena: "* * *" o "*       *       *".
 SEPARADOR = re.compile(r"^[\s*]+$")
 # Números de capítulo sueltos: "XVII", "-I-", "IV.", "CAPÍTULO IV", "3".
@@ -112,9 +112,17 @@ def limpiar_marcas(texto: str) -> str:
     texto = re.sub(r"\[imagen: ([A-ZÁÉÍÓÚÑ])\]", r"\1", texto)
     texto = re.sub(r"[\[{]\s*(imagen|ilustraci|illustration)[^\]}]*[\]}]", "", texto, flags=re.IGNORECASE)
 
-    # Regla 3. Párrafos de notas al pie (empiezan con [1] o [*]) y luego sus llamadas.
-    texto = re.sub(r"(?m)^[ \t]*\[(\d+|\*+)\].*(\n(?![ \t]*\n).*)*", "", texto)
-    texto = re.sub(r"\[(\d+|\*+)\]", "", texto)
+    # Regla 3. Párrafos de notas al pie (empiezan con [1], [*] o [A]) y luego sus llamadas.
+    texto = re.sub(r"(?m)^[ \t]*\[(\d+|\*+|[A-Z])\].*(\n(?![ \t]*\n).*)*", "", texto)
+    texto = re.sub(r"\[(\d+|\*+|[A-Z])\]", "", texto)
+    # Letras agregadas por el editor entre corchetes: "u[r]ces" -> "urces".
+    texto = re.sub(r"\[([a-záéíóúñ]{1,3})\]", r"\1", texto)
+    # Notas del editor dentro del texto: "[Nota 1: «el» en el original]".
+    texto = re.sub(r"\[Nota \d+:[^\]]*\]", "", texto)
+    # Etiquetas que quedaron de la versión HTML: "<sc>Embozado</sc>", "</small>".
+    texto = re.sub(r"</?(sc|small)/?>", "", texto)
+    # Marcas de inicio y fin de poema de Gutenberg: "/*" y "*/".
+    texto = re.sub(r"/\*|\*/", "", texto)
 
     # Regla 4. Símbolos equivalentes.
     texto = texto.replace("--", "—")
@@ -179,6 +187,7 @@ def quitar_formato(parrafo: str) -> str:
     parrafo = re.sub(r"=([^=]+?)=", r"\1", parrafo)       # =negrita=
     parrafo = re.sub(r"#([^#]+?)#", r"\1", parrafo)       # #negrita#
     parrafo = re.sub(r"\^\{([^}]*)\}", r"\1", parrafo)    # superíndice R^{***}
+    parrafo = re.sub(r"\{\s*", "", parrafo)                # llaves tipográficas "{ 1."
     return parrafo.replace("^", "")
 
 
@@ -189,8 +198,11 @@ ORTOGRAFIA_ACTUAL = {
     "á": "a", "é": "e", "ó": "o", "ú": "u",
     "fué": "fue", "fuí": "fui", "dió": "dio", "vió": "vio", "dí": "di", "ví": "vi", "pié": "pie",
 }
-# Se agregan las versiones con mayúscula inicial ("Á las tres" -> "A las tres").
-ORTOGRAFIA_ACTUAL.update({k.capitalize(): v.capitalize() for k, v in list(ORTOGRAFIA_ACTUAL.items())})
+# Se agregan las versiones con mayúscula inicial ("Á las tres" -> "A las tres")
+# y todo en mayúsculas ("¡FUÉ SATANÁS!" -> "¡FUE SATANÁS!").
+for _antigua, _actual in list(ORTOGRAFIA_ACTUAL.items()):
+    ORTOGRAFIA_ACTUAL[_antigua.capitalize()] = _actual.capitalize()
+    ORTOGRAFIA_ACTUAL[_antigua.upper()] = _actual.upper()
 # Palabra completa: no puede tener letras pegadas antes ni después
 # (así "está", "café" o "Dios" no se tocan).
 LETRA = "a-zA-ZáéíóúüñÁÉÍÓÚÜÑ"

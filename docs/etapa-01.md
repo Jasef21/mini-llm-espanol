@@ -12,7 +12,7 @@ Armar el **corpus**, es decir, el conjunto de textos del que aprenderá el model
 | Caracteres | 33,9 millones |
 | Palabras | 5,8 millones |
 | Palabras distintas | 145 mil (sin distinguir mayúsculas ni signos de puntuación) |
-| Caracteres distintos | 128 |
+| Caracteres distintos | 124 |
 | Entrenamiento | 30,9 millones de caracteres (91,1 %) |
 | Validación | 3,0 millones de caracteres (8,9 %) |
 
@@ -55,7 +55,7 @@ Script: `src/01_descargar.py`. Descarga cada libro con 3 segundos de pausa, rein
 
 Script: `src/02_limpiar.py`. Pasó de 35,5 a 33,9 millones de caracteres (se quitó un 4,5 %).
 
-Se quitó: avisos de licencia de Gutenberg, créditos de digitalización, notas del transcriptor, marcas de imagen, notas al pie, índices, portadas, catálogos de la editorial, separadores y números de capítulo. Se unificaron símbolos (`--` pasa a `—`, `“ ”` pasa a `« »`) y se unieron las líneas de cada párrafo.
+Se quitó: avisos de licencia de Gutenberg, créditos de digitalización, notas del transcriptor y del editor, marcas de imagen, notas al pie, índices, portadas, catálogos de la editorial, fe de erratas, etiquetas que quedaron de la versión HTML (`<sc>`, `<small>`), marcas de poema (`/*`, `*/`), separadores y números de capítulo. Se unificaron símbolos (`--` pasa a `—`, `“ ”` pasa a `« »`) y se unieron las líneas de cada párrafo.
 
 También se pasó a la ortografía actual lo que se escribía distinto antes de 1911. Los libros mezclaban ambas formas: "á" (preposición) aparecía 53 mil veces frente a 84 mil de "a", y "fué" 3 mil veces frente a 2,7 mil de "fue". Solo se cambiaron casos sin ambigüedad: "á", "é", "ó", "ú" como palabra sola y los monosílabos "fué", "fuí", "dió", "vió", "dí", "ví" y "pié". Palabras como "está" o "café" no se tocan.
 
@@ -75,7 +75,7 @@ También se pasó a la ortografía actual lo que se escribía distinto antes de 
 Script: `src/03_explorar_y_dividir.py`.
 
 - El espacio es el carácter más frecuente (16,9 %), seguido de `a` y `e` (cerca del 10 % cada una).
-- Hay 128 caracteres distintos. Unos 30 aparecen menos de 50 veces (`ç`, `œ`, `½`, `→`...). Esto importa en la etapa 2: cada carácter distinto es una "letra" más que el modelo debe aprender.
+- Hay 124 caracteres distintos. 26 aparecen menos de 50 veces. Casi todos son letras de palabras en francés, italiano, latín o alemán ("maître d'hôtel", "dies iræ", "Tanhäuser"), que se dejaron porque son texto real. Esto importa en la etapa 2: cada carácter distinto es una "letra" más que el modelo debe aprender.
 - Pérez Galdós aporta el 29 % del texto. El modelo se parecerá más a él que al resto.
 - Quedan otras grafías de época que no se normalizaron porque cambiarlas exige revisar caso por caso, por ejemplo tildes en palabras de dos sílabas.
 
