@@ -1,0 +1,9 @@
+# Entorno virtual de Python: se recrea con requirements.txt
+.venv/
+
+# Datos: no se suben al repositorio porque pesan mucho y se regeneran con los scripts de src/
+data/
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
