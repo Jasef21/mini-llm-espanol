@@ -83,13 +83,28 @@ class AtencionMultiCabeza(nn.Module):
         self.dropout = nn.Dropout(cfg.dropout)
         self.ultimos_pesos = None  # se guardan solo si se piden, para poder visualizarlos
 
-    def forward(self, x, guardar_pesos=False):
+    def forward(self, x, guardar_pesos=False, cache=None):
         B, T, C = x.shape
         q, k, v = self.qkv(x).split(C, dim=2)
         # Separar en cabezas: (B, T, C) -> (B, cabezas, T, C/cabezas)
         q, k, v = (t.view(B, T, self.n_cabezas, C // self.n_cabezas).transpose(1, 2) for t in (q, k, v))
 
-        if self.rapida and not guardar_pesos:
+        # Caché KV (solo al generar texto, etapa 6). Las claves y valores de los
+        # tokens anteriores no cambian cuando llega un token nuevo, así que se
+        # guardan y se reutilizan: el token nuevo solo calcula su propia q, k, v.
+        hay_pasado = cache is not None and "k" in cache
+        if hay_pasado:
+            k = torch.cat([cache["k"], k], dim=2)
+            v = torch.cat([cache["v"], v], dim=2)
+        if cache is not None:
+            cache["k"], cache["v"] = k, v
+
+        if hay_pasado:
+            # Un solo token nuevo que mira a todos los anteriores: no hay futuro
+            # que ocultar, así que no hace falta máscara.
+            assert T == 1, "con caché se agrega un token por vez"
+            y = F.scaled_dot_product_attention(q, k, v, is_causal=False)
+        elif self.rapida and not guardar_pesos:
             # Misma operación que atencion_manual, implementada por PyTorch de forma
             # más rápida y con menos memoria (no guarda la tabla T x T completa).
             y = F.scaled_dot_product_attention(q, k, v, is_causal=True)
@@ -145,13 +160,16 @@ class Bloque(nn.Module):
                        "ninguna": lambda: None}[cfg.mezcla]()
         self.mlp = MLP(cfg) if cfg.usar_mlp else None
 
-    def forward(self, x, guardar_pesos=False):
+    def forward(self, x, guardar_pesos=False, cache=None):
         # Conexión residual: x = x + f(x). La capa no reemplaza a x, le suma un
         # ajuste. Así la información original siempre tiene un "camino directo"
         # por todas las capas, y el gradiente también, lo que estabiliza el
         # entrenamiento de modelos profundos.
         if self.mezcla is not None:
-            f = self.mezcla(self.norma1(x), guardar_pesos)
+            if cache is not None:
+                f = self.mezcla(self.norma1(x), guardar_pesos, cache)
+            else:
+                f = self.mezcla(self.norma1(x), guardar_pesos)
             x = x + f if self.cfg.usar_residual else f
         if self.mlp is not None:
             f = self.mlp(self.norma2(x))
@@ -190,15 +208,20 @@ class MiniGPT(nn.Module):
     def n_parametros(self) -> int:
         return sum(p.numel() for p in self.parameters())
 
-    def forward(self, ids, objetivos=None, guardar_pesos=False):
+    def forward(self, ids, objetivos=None, guardar_pesos=False, caches=None, inicio=0):
+        """
+        caches e inicio solo se usan al generar con caché KV: `caches` tiene un
+        diccionario por bloque e `inicio` es la posición del primer token de `ids`.
+        """
         B, T = ids.shape
-        assert T <= self.cfg.contexto, f"el texto ({T}) supera el contexto ({self.cfg.contexto})"
+        assert inicio + T <= self.cfg.contexto, f"el texto ({inicio + T}) supera el contexto ({self.cfg.contexto})"
         x = self.emb_token(ids)                                          # (B, T, C)
         if self.emb_posicion is not None:
-            x = x + self.emb_posicion(torch.arange(T, device=ids.device))  # suma la posición
+            posiciones = torch.arange(inicio, inicio + T, device=ids.device)
+            x = x + self.emb_posicion(posiciones)                        # suma la posición
         x = self.dropout(x)
-        for bloque in self.bloques:
-            x = bloque(x, guardar_pesos)
+        for i, bloque in enumerate(self.bloques):
+            x = bloque(x, guardar_pesos, None if caches is None else caches[i])
         logits = self.cabeza(self.norma_final(x))                        # (B, T, vocabulario)
 
         perdida = None
@@ -207,19 +230,57 @@ class MiniGPT(nn.Module):
         return logits, perdida
 
     @torch.no_grad()
-    def generar(self, ids, cantidad, temperatura=1.0, top_k=None):
+    def generar(self, ids, cantidad, temperatura=1.0, top_k=None, top_p=None, usar_cache=True):
         """
-        Escribe `cantidad` tokens nuevos, uno por vez.
-        temperatura < 1: más conservador; > 1: más arriesgado (se explora en la etapa 6).
-        top_k: elegir solo entre los k tokens más probables.
+        Escribe `cantidad` tokens nuevos, uno por vez. Ver `elegir_siguiente` para
+        temperatura, top_k y top_p.
+
+        Sin caché: en cada paso se vuelve a procesar todo el texto (hasta `contexto` tokens).
+        Con caché: el texto inicial se procesa una vez y luego solo el token nuevo.
+        Cuando el texto llena el contexto (256 tokens), la caché se descarta y se
+        recalcula con los últimos 256 tokens, porque las posiciones no pueden pasar de 255.
         """
+        caches, posicion = None, 0
         for _ in range(cantidad):
-            ventana = ids[:, -self.cfg.contexto:]   # el modelo solo puede mirar `contexto` tokens
-            logits, _ = self(ventana)
-            logits = logits[:, -1, :].float() / temperatura
-            if top_k is not None:
-                umbral = torch.topk(logits, top_k).values[:, [-1]]
-                logits[logits < umbral] = float("-inf")
-            siguiente = torch.multinomial(F.softmax(logits, dim=-1), 1)
+            if not usar_cache:
+                logits, _ = self(ids[:, -self.cfg.contexto:])
+            elif caches is None:
+                ventana = ids[:, -self.cfg.contexto:]
+                caches = [{} for _ in self.bloques]
+                logits, _ = self(ventana, caches=caches)
+                posicion = ventana.size(1)
+            else:
+                logits, _ = self(ids[:, -1:], caches=caches, inicio=posicion)
+                posicion += 1
+            siguiente = elegir_siguiente(logits[:, -1, :], temperatura, top_k, top_p)
             ids = torch.cat([ids, siguiente], dim=1)
+            if posicion >= self.cfg.contexto:
+                caches = None
         return ids
+
+
+def elegir_siguiente(logits, temperatura=1.0, top_k=None, top_p=None):
+    """
+    Convierte los puntajes del último token en la elección del siguiente.
+
+    temperatura = 0:  elegir siempre el más probable (decodificación codiciosa).
+    temperatura < 1:  probabilidades más concentradas -> más conservador.
+    temperatura > 1:  probabilidades más parejas -> más arriesgado.
+    top_k:  solo se consideran los k tokens más probables.
+    top_p:  solo se consideran los más probables hasta sumar p (por ejemplo 0,9 = 90 %).
+    """
+    logits = logits.float()
+    if temperatura == 0:
+        return logits.argmax(dim=-1, keepdim=True)
+    logits = logits / temperatura
+    if top_k is not None:
+        umbral = torch.topk(logits, top_k).values[:, [-1]]
+        logits = logits.masked_fill(logits < umbral, float("-inf"))
+    if top_p is not None:
+        orden = torch.sort(logits, descending=True)
+        acumulada = F.softmax(orden.values, dim=-1).cumsum(dim=-1)
+        # Se descarta un token si la probabilidad acumulada ANTES de él ya superaba p.
+        descartar = acumulada - F.softmax(orden.values, dim=-1) > top_p
+        descartados = orden.values.masked_fill(descartar, float("-inf"))
+        logits = torch.full_like(logits, float("-inf")).scatter(-1, orden.indices, descartados)
+    return torch.multinomial(F.softmax(logits, dim=-1), 1)
