@@ -37,6 +37,8 @@ El modelo final tiene 12,3 millones de parámetros, 6 bloques, 6 cabezas de aten
 | 4. Transformer | Construcción y medición pieza por pieza: atención, MLP, residuales, normalización | [etapa-04](docs/etapa-04.md) |
 | 5. Entrenamiento | Entrenamiento largo en GPU con puntos de control | [etapa-05](docs/etapa-05.md) |
 | 6. Generación | Temperatura, top-k, top-p, memorización y caché KV | [etapa-06](docs/etapa-06.md) |
+| 7. Publicación | README, licencia y repositorio público | este README |
+| 8. Demo y API | Pesos en safetensors, página web con Gradio y API | [etapa-08](docs/etapa-08.md) |
 
 ## Cómo reproducirlo
 
@@ -83,6 +85,15 @@ Para escribir con el modelo entrenado:
 
 Opciones: `--tokens`, `--temperatura`, `--top_p`, `--top_k`, `--muestras` y `--semilla`.
 
+Para usarlo desde el navegador o como API:
+
+```powershell
+.venv\Scripts\python.exe src\13_exportar_pesos.py
+.venv\Scripts\python.exe demo\app.py
+```
+
+La demo queda en http://127.0.0.1:7860. `demo\cliente_api.py` muestra cómo llamarla desde otro programa.
+
 ## Estructura
 
 ```
@@ -92,7 +103,9 @@ src/
   06 a 08   bigramas y Transformer paso a paso
   09 a 10   entrenamiento y análisis
   11 a 12   generación de texto
+  13        exportación de pesos para la demo
   datos.py, tokenizador.py, modelo.py   piezas reutilizables
+demo/       página web con Gradio y ejemplo de uso de la API
 docs/       un documento por etapa, con gráficos
 ```
 
