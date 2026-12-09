@@ -155,6 +155,14 @@ code, .mono {
   transition: transform 0.2s;
 }
 .nav-probar:hover { transform: translateY(-1px); }
+.nav-github {
+  display: inline-grid; place-items: center; flex: none;
+  width: 34px; height: 34px; border-radius: 999px;
+  color: rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  transition: background-color 0.2s;
+}
+.nav-github:hover { background: rgba(255, 255, 255, 0.10); color: #fff; }
 
 /* Barra de avance de lectura bajo la navegación. */
 .progreso {

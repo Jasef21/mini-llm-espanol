@@ -231,7 +231,7 @@ function portada() {
   const lista = [
     [D.portada.parametros, (v) => numero(v / 1e6, 1) + " M", "parámetros"],
     [D.etapa1.libros, (v) => numero(v), "novelas españolas"],
-    [8, (v) => numero(v), "etapas documentadas"],
+    [8, (v) => numero(v), "etapas explicadas"],
     [Math.exp(g6.mejor_val), (v) => numero(v), "perplejidad final"],
   ];
   const ul = $("portada-cifras");

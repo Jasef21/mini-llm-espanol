@@ -6,7 +6,19 @@
 <title>Mini LLM en español · cómo se construyó</title>
 <meta name="author" content="Jasef Huachambe">
 <meta name="description" content="Un modelo de lenguaje tipo GPT construido desde cero con PyTorch y entrenado con 67 novelas españolas. Explicación visual de cada etapa.">
-<link rel="stylesheet" href="estilos.css?v=18">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0a1f44">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jasef21.github.io/mini-llm-espanol/">
+<meta property="og:title" content="Mini LLM en español · cómo se construyó">
+<meta property="og:description" content="Un modelo de lenguaje tipo GPT construido desde cero con PyTorch y entrenado con 67 novelas españolas. Explicación visual de cada etapa.">
+<meta property="og:image" content="https://jasef21.github.io/mini-llm-espanol/vista-previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Portada del sitio: el modelo escribe un texto en español token por token">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="estilos.css?v=21">
 <script>document.documentElement.className = "js";</script>
 </head>
 <body>
@@ -24,6 +36,7 @@
       <a href="#etapa-7">7 · Publicación</a>
       <a href="#etapa-8">8 · Demo</a>
     </div>
+    <a class="nav-github" href="https://github.com/Jasef21/mini-llm-espanol" aria-label="Código en GitHub" title="Código en GitHub"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
     <a class="nav-probar" href="#probar">Probar</a>
   </div>
   <div class="progreso" id="progreso" aria-hidden="true"></div>
@@ -466,6 +479,6 @@ python -m venv .venv
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>
 <script src="datos.js?v=18"></script>
-<script src="sitio.js?v=18"></script>
+<script src="sitio.js?v=21"></script>
 </body>
 </html>
