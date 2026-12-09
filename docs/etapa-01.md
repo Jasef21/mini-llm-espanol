@@ -53,7 +53,7 @@ Script: `src/01_descargar.py`. Descarga cada libro con 3 segundos de pausa, rein
 
 ### 3. Limpiar
 
-Script: `src/02_limpiar.py`. Pasó de 35,5 a 33,9 millones de caracteres (se quitó un 4,5 %).
+Script: `src/02_limpiar.py`. Pasó de 35,5 a 33,9 millones de caracteres (se quitó un 4,7 %).
 
 Se quitó: avisos de licencia de Gutenberg, créditos de digitalización, notas del transcriptor y del editor, marcas de imagen, notas al pie, índices, portadas, catálogos de la editorial, fe de erratas, etiquetas que quedaron de la versión HTML (`<sc>`, `<small>`), marcas de poema (`/*`, `*/`), separadores y números de capítulo. Se unificaron símbolos (`--` pasa a `—`, `“ ”` pasa a `« »`) y se unieron las líneas de cada párrafo.
 

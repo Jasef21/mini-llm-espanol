@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini LLM en español · cómo se construyó</title>
+<meta name="description" content="Un modelo de lenguaje tipo GPT construido desde cero con PyTorch y entrenado con 67 novelas españolas. Explicación visual de cada etapa.">
+<link rel="stylesheet" href="estilos.css?v=17">
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+
+<nav class="nav" aria-label="Etapas">
+  <div class="nav-interior">
+    <a class="nav-marca" href="#inicio">Mini LLM en español</a>
+    <div class="nav-etapas">
+      <a href="#etapa-1">1 · Datos</a>
+      <a href="#etapa-2">2 · Tokens</a>
+      <a href="#etapa-3">3 · Bigramas</a>
+      <a href="#etapa-4">4 · Transformer</a>
+      <a href="#etapa-5">5 · Entrenamiento</a>
+      <a href="#etapa-6">6 · Generación</a>
+      <a href="#etapa-7">7 · Publicación</a>
+      <a href="#etapa-8">8 · Demo</a>
+    </div>
+    <a class="nav-probar" href="#probar">Probar</a>
+  </div>
+  <div class="progreso" id="progreso" aria-hidden="true"></div>
+</nav>
+
+<main>
+  <header class="portada" id="inicio">
+   <div class="contenedor portada-rejilla">
+    <div class="portada-texto">
+      <div class="etiqueta-portada">Proyecto de aprendizaje · PyTorch desde cero</div>
+      <h1>Mini LLM <span>en español</span></h1>
+      <p class="bajada">Un modelo de lenguaje tipo GPT construido desde cero, pieza por pieza, y entrenado en una laptop con 67 novelas españolas. Este sitio explica cómo se hizo, etapa por etapa.</p>
+      <ul class="portada-cifras" id="portada-cifras"></ul>
+      <div class="portada-acciones">
+        <a class="accion principal" href="#etapa-1">Recorrer las etapas <span aria-hidden="true">↓</span></a>
+        <a class="accion" href="#probar">Probarlo en tu equipo</a>
+      </div>
+    </div>
+
+    <section class="escritura" aria-label="Texto escrito por el modelo">
+      <div class="escritura-cabecera">
+        <span class="escritura-titulo"><i class="en-vivo" aria-hidden="true"></i>Salida del modelo</span>
+        <button class="boton-fantasma" id="repetir-escritura" type="button"><span aria-hidden="true">↻</span> Repetir</button>
+      </div>
+      <p class="escritura-entrada">Recibe <b>«Era una noche»</b> y escribe el resto, un token a la vez.</p>
+      <div class="escritura-texto" id="escritura" aria-live="off"></div>
+      <div class="escritura-pie">
+        <div class="escritura-avance"><i id="escritura-barra"></i></div>
+        <span id="escritura-conteo"></span>
+      </div>
+    </section>
+   </div>
+  </header>
+
+  <!-- Etapa 1 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-1">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">01</span> de 08</p>
+      <h2>Los datos</h2>
+      <p class="resumen">Un modelo no sabe nada al empezar: todo lo que escribe lo aprende del texto que lee. La primera etapa fue armar ese texto con novelas españolas de una misma época, limpias y divididas.</p>
+    </div>
+
+    <div class="cifras" id="cifras-1"></div>
+
+    <div class="tarjeta">
+      <h3>Antes y después de limpiar</h3>
+      <p class="nota" id="nota-limpieza"></p>
+      <div class="limpieza">
+        <div class="limpieza-panel">
+          <div class="titulo">Archivo original</div>
+          <pre id="limpieza-antes"></pre>
+        </div>
+        <div class="limpieza-panel">
+          <div class="titulo">Texto limpio</div>
+          <p id="limpieza-despues"></p>
+        </div>
+      </div>
+      <div class="leyenda-limpieza">
+        <span><i style="background:var(--marca-antes)"></i>Guiones dobles y ortografía anterior a 1911 («á»)</span>
+        <span><i style="background:var(--marca-despues)"></i>Raya de diálogo y ortografía actual («a»)</span>
+        <span><span class="salto">↵</span> Saltos de línea del archivo, unidos en un solo párrafo</span>
+      </div>
+    </div>
+
+    <div class="rejilla-2">
+      <div class="tarjeta">
+        <h3>Caracteres por autor</h3>
+        <p class="nota">Millones de caracteres en el corpus limpio</p>
+        <div id="grafico-autores"></div>
+        <details class="ver-tabla"><summary>Ver como tabla</summary><div id="tabla-autores"></div></details>
+      </div>
+      <div class="tarjeta">
+        <h3>Entrenamiento y validación</h3>
+        <p class="nota">El último 10 % de cada libro se aparta para medir al modelo</p>
+        <div class="segmentada" id="division" role="img"></div>
+        <div class="leyenda" id="leyenda-division"></div>
+        <p style="margin:20px 0 0;font-size:15px">El modelo nunca lee la parte de validación mientras entrena. Si le va bien ahí, aprendió patrones del idioma. Si solo le va bien en el texto de entrenamiento, lo memorizó.</p>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Lo que deja esta etapa</h3>
+      <ul class="aprendizaje">
+        <li><b>La calidad de los datos pesa más que la cantidad.</b> Un modelo pequeño aprende mejor una sola época y un solo género que una mezcla de estilos.</li>
+        <li><b>Hay que limpiar lo que no es la obra.</b> Avisos de licencia, notas del transcriptor, índices o catálogos de la editorial enseñan al modelo cosas que no queremos que escriba.</li>
+        <li><b>Todo se hace con scripts.</b> Quien ejecute los mismos pasos obtiene los mismos datos, y así se sabe con qué se entrenó el modelo.</li>
+      </ul>
+      <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-01.md">docs/etapa-01.md</a></p>
+    </div>
+  </section>
+
+  <!-- Etapa 2 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-2">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">02</span> de 08</p>
+      <h2>El tokenizador</h2>
+      <p class="resumen">Un modelo solo procesa números. El tokenizador corta el texto en piezas llamadas tokens y le asigna un número a cada una. Se probaron dos formas: una pieza por letra y BPE, el método que usan GPT, Llama y Claude.</p>
+    </div>
+
+    <div class="cifras" id="cifras-2"></div>
+
+    <div class="tarjeta">
+      <h3>La misma frase, cortada de dos formas</h3>
+      <p class="nota">Cada recuadro es un token. El punto medio (·) marca un espacio. Pasa el mouse sobre un token de BPE para ver su número.</p>
+      <div class="grupo-botones" id="frases-2" role="group" aria-label="Frase de ejemplo"></div>
+      <div class="comparacion" id="comparacion-2"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Cómo BPE arma una palabra</h3>
+      <p class="nota">BPE empieza con una pieza por letra y en cada paso une el par de piezas vecinas que más se repite en el corpus. El número de unión indica en qué orden la aprendió: las primeras son las combinaciones más frecuentes del español.</p>
+      <div class="barra-controles">
+        <div class="grupo-botones" id="palabras-2" role="group" aria-label="Palabra"></div>
+        <button class="boton" id="repetir-bpe" type="button"><span aria-hidden="true">↻</span> Repetir</button>
+      </div>
+      <div class="bpe" id="bpe" aria-live="polite"></div>
+      <p class="bpe-paso" id="bpe-paso"></p>
+      <div class="rejilla-2 uniones">
+        <div><div class="subtitulo">Primeras uniones aprendidas</div><div class="chips" id="primeras-uniones"></div></div>
+        <div><div class="subtitulo">Últimas uniones (de 4 096)</div><div class="chips" id="ultimas-uniones"></div></div>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Lo que deja esta etapa</h3>
+      <ul class="aprendizaje">
+        <li><b>Los modelos no ven letras, ven tokens.</b> Por eso un LLM se equivoca al contar letras: «ferrocarril» le llega partido en cinco trozos.</li>
+        <li><b>Las APIs cobran por token, no por palabra.</b> Este tokenizador usa 1,71 tokens por palabra. Los comerciales se entrenan con mucho inglés, y un texto en español suele costar más tokens.</li>
+        <li><b>El tokenizador se entrena solo con el texto de entrenamiento.</b> La validación no puede influir en ninguna parte del proceso.</li>
+      </ul>
+      <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-02.md">docs/etapa-02.md</a></p>
+    </div>
+  </section>
+
+  <!-- Etapa 3 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-3">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">03</span> de 08</p>
+      <h2>Predecir el siguiente token</h2>
+      <p class="resumen">Todo LLM hace una sola cosa: dar probabilidades al token que sigue. Para entender esa mecánica y el ciclo de entrenamiento se usó el modelo más simple posible, uno que solo mira el último token (bigramas).</p>
+    </div>
+
+    <div class="cifras" id="cifras-3"></div>
+
+    <div class="rejilla-2">
+      <div class="tarjeta">
+        <h3>¿Qué viene después de…?</h3>
+        <p class="nota" id="nota-bigramas"></p>
+        <div class="grupo-botones" id="previos-3" role="group" aria-label="Token anterior"></div>
+        <div id="grafico-bigramas" class="espacio-arriba"></div>
+        <details class="ver-tabla"><summary>Ver como tabla</summary><div id="tabla-bigramas"></div></details>
+      </div>
+      <div class="tarjeta">
+        <h3>Lo que escribe un modelo que solo mira un token atrás</h3>
+        <p class="nota">Texto generado por la red de bigramas, empezando con «Era».</p>
+        <blockquote class="cita" id="texto-bigramas"></blockquote>
+        <p class="parrafo">Cada par de palabras vecinas tiene sentido («la tierra», «ese hombre», «podía volver»), pero la frase completa no. El modelo no recuerda nada más allá del token anterior.</p>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>El ciclo de entrenamiento</h3>
+      <p class="nota">El mismo ciclo se usa en todas las etapas siguientes. Solo cambia el modelo.</p>
+      <ol class="ciclo">
+        <li><b>Lote</b><span>Se toman trozos de texto al azar. Cada posición es un ejercicio de «adivina el siguiente».</span></li>
+        <li><b>Pérdida</b><span>Se mide cuánta probabilidad le dio el modelo al token correcto (entropía cruzada).</span></li>
+        <li><b>Gradiente</b><span>PyTorch calcula hacia dónde mover cada parámetro para equivocarse menos.</span></li>
+        <li><b>Ajuste</b><span>El optimizador AdamW mueve los parámetros un poco en esa dirección. Y se repite.</span></li>
+      </ol>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Lo que deja esta etapa</h3>
+      <ul class="aprendizaje">
+        <li><b>La perplejidad dice entre cuántas opciones duda el modelo.</b> Al azar duda entre 4 096 tokens; contando pares, entre unos 103.</li>
+        <li><b>La red neuronal llegó casi al mismo resultado que contar.</b> Empezó sin saber nada y terminó en 105, frente a 103. Eso prueba que el ciclo de entrenamiento funciona.</li>
+        <li><b>Mirar un solo token atrás no alcanza.</b> Para escribir con sentido, el modelo necesita ver todo lo anterior. Eso resuelve el Transformer.</li>
+      </ul>
+      <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-03.md">docs/etapa-03.md</a></p>
+    </div>
+  </section>
+
+  <!-- Etapa 4 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-4">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">04</span> de 08</p>
+      <h2>El Transformer, pieza por pieza</h2>
+      <p class="resumen">Es la arquitectura de GPT, Claude, Llama y Gemini. Su idea central es la atención: para predecir el siguiente token, el modelo mira todo el texto anterior y decide qué partes le sirven. Se armó en siete pasos, midiendo cuánto aporta cada pieza.</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Perplejidad de cada variante</h3>
+      <p class="nota">Menos es mejor. Las siete entrenaron igual: 1 500 pasos, mismos datos, misma semilla. La línea vertical marca a los bigramas de la etapa 3 (105).</p>
+      <div id="grafico-variantes"></div>
+      <details class="ver-tabla"><summary>Ver como tabla</summary><div id="tabla-variantes"></div></details>
+    </div>
+
+    <div class="rejilla-3" id="hallazgos-4">
+      <div class="hallazgo"><b>Varias cabezas rinden más que una</b><span>Con los mismos parámetros, 6 cabezas de atención bajan la perplejidad de 249 a 183: cada una se fija en algo distinto.</span></div>
+      <div class="hallazgo"><b>El salto más grande: MLP y normalización</b><span>De 183 a 51. Con un solo bloque y 3,4 M de parámetros ya supera a los bigramas, que tenían 16,8 M.</span></div>
+      <div class="hallazgo"><b>Sin conexiones residuales no aprende</b><span>Con 6 bloques y los mismos 12,3 M de parámetros, se queda en 799. La arquitectura importa más que el tamaño.</span></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>A qué mira la atención</h3>
+      <p class="nota" id="nota-atencion"></p>
+      <div class="barra-controles">
+        <div class="selectores">
+          <label class="selector">Capa <select id="capa-atencion"></select></label>
+          <label class="selector">Cabeza <select id="cabeza-atencion"></select></label>
+        </div>
+        <span class="leyenda-escala"><span>0 %</span><i></i><span id="escala-max"></span></span>
+      </div>
+      <div class="atencion" id="atencion"></div>
+      <p class="parrafo" id="lectura-atencion"></p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Lo que deja esta etapa</h3>
+      <ul class="aprendizaje">
+        <li><b>La atención es lo que permite usar el contexto.</b> Cada token compara su consulta con la clave de los anteriores y mezcla sus valores. Una máscara le impide mirar el futuro.</li>
+        <li><b>Más capas no sirven si la señal no llega.</b> Las conexiones residuales (x = x + f(x)) dan un camino directo para que el aprendizaje alcance a todas las capas.</li>
+        <li><b>Con poco entrenamiento, el modelo grande casi empata con el pequeño.</b> 6 bloques dieron 49 y 1 bloque, 51. La etapa 5 resuelve esa duda.</li>
+      </ul>
+      <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-04.md">docs/etapa-04.md</a></p>
+    </div>
+  </section>
+
+  <!-- Etapa 5 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-5">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">05</span> de 08</p>
+      <h2>El entrenamiento largo</h2>
+      <p class="resumen">Con el Transformer listo, se entrenaron en serio dos tamaños durante 10 000 pasos cada uno en la GPU de la laptop, guardando siempre el mejor modelo según la validación.</p>
+    </div>
+
+    <div class="cifras" id="cifras-5"></div>
+
+    <div class="tarjeta">
+      <h3>Pérdida en validación durante el entrenamiento</h3>
+      <p class="nota">Menos es mejor. Desde el paso 250; en el paso 0 ambos empiezan en 8,35, que es no saber nada.</p>
+      <div class="leyenda" id="leyenda-curvas"></div>
+      <div id="grafico-curvas" class="espacio-arriba"></div>
+      <details class="ver-tabla"><summary>Ver como tabla</summary><div id="tabla-curvas"></div></details>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Cómo cambió lo que escribe</h3>
+      <p class="nota">Mismo inicio («Era una noche») y misma semilla, en distintos momentos del entrenamiento del modelo de 6 bloques.</p>
+      <div class="barra-controles">
+        <label class="deslizador">Paso <input type="range" id="paso-muestra" min="0" step="1"><output id="paso-valor"></output></label>
+        <button class="boton" id="reproducir-muestras" type="button"><span aria-hidden="true">▶</span> Reproducir</button>
+      </div>
+      <blockquote class="cita cita-fija" id="muestra"></blockquote>
+    </div>
+
+    <div class="tarjeta">
+      <h3>La perplejidad a lo largo del proyecto</h3>
+      <p class="nota">Entre cuántos tokens duda el modelo, en promedio, al predecir texto que nunca vio.</p>
+      <div class="escalera" id="escalera"></div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Lo que deja esta etapa</h3>
+      <ul class="aprendizaje">
+        <li><b>Un modelo más grande necesita más entrenamiento para mostrar su ventaja.</b> Con 10 000 pasos, 6 bloques ganan con claridad: perplejidad 29 contra 37.</li>
+        <li><b>Hay que vigilar el sobreajuste.</b> Al final hay 0,22 de distancia entre la pérdida en entrenamiento y en validación: el modelo ya predice mejor lo que vio que lo que no vio.</li>
+        <li><b>Los datos son el cuello de botella.</b> Hay 0,7 tokens de entrenamiento por parámetro; la referencia publicada por DeepMind sugiere unos 20. Con más texto, el mismo modelo seguiría mejorando.</li>
+      </ul>
+      <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-05.md">docs/etapa-05.md</a></p>
+    </div>
+  </section>
+
+  <!-- Etapa 6 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-6">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">06</span> de 08</p>
+      <h2>Cómo elige cada palabra</h2>
+      <p class="resumen">El modelo no escribe: en cada paso entrega probabilidades para los 4 096 tokens. Una regla aparte decide cuál usar. Es lo que se ajusta con la temperatura o el top-p en ChatGPT o en la API de Claude.</p>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Las probabilidades por dentro</h3>
+      <p class="nota" id="nota-temperatura"></p>
+      <div class="barra-controles">
+        <label class="deslizador">Temperatura <input type="range" id="temperatura" min="0.3" max="1.5" step="0.1" value="1"><output id="temperatura-valor"></output></label>
+      </div>
+      <div class="cifras cifras-compactas" id="resumen-temperatura"></div>
+      <div id="grafico-temperatura"></div>
+      <details class="ver-tabla"><summary>Ver como tabla</summary><div id="tabla-temperatura"></div></details>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Misma frase, distinta temperatura</h3>
+      <p class="nota">Inicio «Era una noche» y misma semilla. La temperatura baja hace al modelo conservador; la alta, impredecible.</p>
+      <div class="grupo-botones" id="botones-temperatura" role="group" aria-label="Temperatura"></div>
+      <blockquote class="cita cita-fija" id="texto-temperatura"></blockquote>
+      <p class="parrafo" id="lectura-temperatura"></p>
+    </div>
+
+    <div class="rejilla-2">
+      <div class="tarjeta">
+        <h3>Elegir siempre el más probable</h3>
+        <p class="nota">Temperatura 0. Lo que el modelo escribe pasa a ser parte de lo que lee, y la repetición se vuelve cada vez más probable.</p>
+        <blockquote class="cita cita-bucle" id="texto-codicioso"></blockquote>
+      </div>
+      <div class="tarjeta">
+        <h3>Recortar las opciones improbables</h3>
+        <p class="nota">Temperatura 1,0 y misma semilla. Top-k deja los 50 tokens más probables; top-p, los más probables hasta sumar el 90 %.</p>
+        <div class="grupo-botones" id="botones-filtros" role="group" aria-label="Filtro"></div>
+        <blockquote class="cita cita-fija" id="texto-filtro"></blockquote>
+      </div>
+    </div>
+
+    <div class="rejilla-2">
+      <div class="tarjeta">
+        <h3>¿Copia las novelas?</h3>
+        <p class="nota">Secuencias de 8 tokens (unas 5 palabras) que aparecen tal cual en el corpus de entrenamiento.</p>
+        <div id="grafico-memoria"></div>
+        <p class="parrafo" id="lectura-memoria"></p>
+      </div>
+      <div class="tarjeta">
+        <h3>Un modelo base no responde preguntas</h3>
+        <p class="nota">Se le escribió una pregunta. Solo sabe continuar texto parecido al que leyó.</p>
+        <blockquote class="cita" id="texto-pregunta"></blockquote>
+        <p class="parrafo">Un asistente como Claude es un modelo base con dos entrenamientos más: con ejemplos de conversaciones y con preferencias de personas. Este proyecto no incluye esos pasos.</p>
+      </div>
+    </div>
+
+    <div class="tarjeta">
+      <h3>Lo que deja esta etapa</h3>
+      <ul class="aprendizaje">
+        <li><b>La temperatura no hace al modelo más inteligente.</b> Solo cambia cuánto se arriesga al elegir: 0,7 fue el mejor equilibrio para este modelo.</li>
+        <li><b>Top-p se adapta a cada caso.</b> Si el modelo está seguro deja pocas opciones; si duda, deja muchas.</li>
+        <li><b>Aprende el estilo, no copia.</b> El 97 % de lo que escribe es una combinación nueva. Con modelos más grandes o textos muy repetidos, la memorización sí ocurre.</li>
+      </ul>
+      <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-06.md">docs/etapa-06.md</a></p>
+    </div>
+  </section>
+
+  <!-- Etapa 7 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-7">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">07</span> de 08</p>
+      <h2>Publicar el proyecto</h2>
+      <p class="resumen">El código se publicó en GitHub con licencia MIT y un README que explica el proyecto y los pasos para reproducirlo. Los datos y los modelos no se suben: cualquiera los regenera con los scripts.</p>
+    </div>
+    <div class="rejilla-3">
+      <div class="hallazgo"><b>Reproducible</b><span>Cada etapa es un script numerado. Ejecutados en orden, descargan los libros, entrenan el modelo y generan los resultados de este sitio.</span></div>
+      <div class="hallazgo"><b>Documentado</b><span>Las etapas 1 a 6 y la 8 tienen su documento en la carpeta docs, con lo que se hizo, por qué y preguntas para ponerse a prueba.</span></div>
+      <div class="hallazgo"><b>Abierto</b><span>Licencia MIT para el código. Los textos son del Proyecto Gutenberg, de dominio público en Estados Unidos.</span></div>
+    </div>
+    <p class="pie-etapa">Repositorio: <a href="https://github.com/Jasef21/mini-llm-espanol">github.com/Jasef21/mini-llm-espanol</a></p>
+  </section>
+
+  <!-- Etapa 8 ------------------------------------------------------------------------------------>
+  <section class="etapa contenedor" id="etapa-8">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">Etapa <span class="etapa-numero">08</span> de 08</p>
+      <h2>Demo web y API</h2>
+      <p class="resumen">El último paso fue convertir el modelo en un servicio: una página para escribir con él desde el navegador y una API para usarlo desde otro programa.</p>
+    </div>
+
+    <div class="cifras" id="cifras-8"></div>
+
+    <div class="rejilla-2">
+      <div class="tarjeta">
+        <h3>Pesos para usar, no para entrenar</h3>
+        <p class="nota">Tamaño en disco del modelo de 6 bloques.</p>
+        <div id="grafico-pesos"></div>
+        <p class="parrafo">El archivo de entrenamiento guarda también el estado del optimizador, que solo sirve para seguir entrenando. El formato safetensors solo contiene números y no puede ejecutar código al abrirse, por eso es el estándar para compartir modelos.</p>
+      </div>
+      <div class="tarjeta">
+        <h3>Usarlo desde otro programa</h3>
+        <p class="nota">Con la demo abierta, la librería gradio_client llama a la función <code>escribir</code>.</p>
+<pre class="codigo"><code>from gradio_client import Client
+
+cliente = Client("http://127.0.0.1:7860/")
+texto = cliente.predict(
+    "Era una noche oscura y",  # inicio
+    80,                        # tokens a escribir
+    0.8,                       # temperatura
+    0.95,                      # top-p
+    7,                         # semilla
+    api_name="/escribir",
+)</code></pre>
+        <p class="parrafo">Con la misma semilla, dos llamadas devuelven el mismo texto.</p>
+      </div>
+    </div>
+    <p class="pie-etapa">Detalle completo: <a href="https://github.com/Jasef21/mini-llm-espanol/blob/main/docs/etapa-08.md">docs/etapa-08.md</a></p>
+  </section>
+
+  <!-- Probar -------------------------------------------------------------------------------------->
+  <section class="etapa contenedor" id="probar">
+    <div class="etapa-cabecera">
+      <p class="etapa-kicker">En tu equipo</p>
+      <h2>Probar el modelo</h2>
+      <p class="resumen">El modelo se ejecuta en tu equipo. Necesitas Python 3.12 y una GPU NVIDIA con soporte de CUDA 12.8. Los comandos son para Windows (PowerShell).</p>
+    </div>
+    <ol class="pasos">
+      <li>
+        <b>Clona el repositorio e instala las dependencias</b>
+<pre class="codigo"><code>git clone https://github.com/Jasef21/mini-llm-espanol.git
+cd mini-llm-espanol
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128</code></pre>
+      </li>
+      <li>
+        <b>Ejecuta los scripts de las etapas 1 a 6, en orden</b>
+        <span>Descargan los libros, entrenan el tokenizador y el modelo. La lista completa está en el <a href="https://github.com/Jasef21/mini-llm-espanol#cómo-reproducirlo">README</a>.</span>
+      </li>
+      <li>
+        <b>Abre la demo</b>
+<pre class="codigo"><code>.venv\Scripts\python.exe src\13_exportar_pesos.py
+.venv\Scripts\python.exe demo\app.py</code></pre>
+        <span>Queda en http://127.0.0.1:7860, lista para escribir.</span>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    Proyecto de aprendizaje de Jasef21 · Código en <a href="https://github.com/Jasef21/mini-llm-espanol">github.com/Jasef21/mini-llm-espanol</a> · Textos del <a href="https://www.gutenberg.org/">Proyecto Gutenberg</a>, de dominio público en Estados Unidos.
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="datos.js?v=17"></script>
+<script src="sitio.js?v=17"></script>
+</body>
+</html>

@@ -4,6 +4,8 @@ Un modelo de lenguaje tipo GPT construido desde cero, con fines de aprendizaje, 
 
 Solo se usa PyTorch. Las piezas propias de un LLM se escriben a mano: la limpieza de datos, el tokenizador BPE, el Transformer, el entrenamiento y la generación de texto. Cada etapa tiene un documento en `docs/` con los resultados, las decisiones tomadas y los conceptos que explica.
 
+**Explicación visual de cada etapa:** https://jasef21.github.io/mini-llm-espanol/
+
 ## Ejemplo
 
 Texto inicial: «La Regenta miró por la ventana». El resto lo escribió el modelo (temperatura 0,8, top-p 0,95, semilla 2):
@@ -39,6 +41,7 @@ El modelo final tiene 12,3 millones de parámetros, 6 bloques, 6 cabezas de aten
 | 6. Generación | Temperatura, top-k, top-p, memorización y caché KV | [etapa-06](docs/etapa-06.md) |
 | 7. Publicación | README, licencia y repositorio público | este README |
 | 8. Demo y API | Pesos en safetensors, página web con Gradio y API | [etapa-08](docs/etapa-08.md) |
+| 9. Sitio | Explicación visual de cada etapa, publicada en GitHub Pages | [etapa-09](docs/etapa-09.md) |
 
 ## Cómo reproducirlo
 
@@ -104,9 +107,11 @@ src/
   09 a 10   entrenamiento y análisis
   11 a 12   generación de texto
   13        exportación de pesos para la demo
+  14        datos para el sitio web
   datos.py, tokenizador.py, modelo.py   piezas reutilizables
 demo/       página web con Gradio y ejemplo de uso de la API
 docs/       un documento por etapa, con gráficos
+web/        sitio que explica el proyecto (GitHub Pages)
 ```
 
 ## Datos y licencia
