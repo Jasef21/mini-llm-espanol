@@ -613,8 +613,25 @@ code, .mono {
 /* --- Pie --------------------------------------------------------------------------------- */
 
 .pie { background: var(--marino); color: rgba(255, 255, 255, 0.75); font-size: 14px; }
-.pie .contenedor { padding-block: 40px 56px; }
 .pie a { color: #fff; }
+.pie-rejilla { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px 48px; align-items: end; padding-block: 48px 56px; }
+.pie-autor { display: flex; flex-direction: column; gap: 4px; }
+.pie-etiqueta { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dorado); }
+.pie-autor strong { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+.pie-autor > span:not(.pie-etiqueta) { max-width: 420px; }
+.pie-enlaces { display: flex; gap: 10px; margin-top: 14px; }
+.pie-boton {
+  text-decoration: none; font-weight: 600; font-size: 14px;
+  padding: 7px 16px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  transition: background-color 0.2s;
+}
+.pie-boton:hover { background: rgba(255, 255, 255, 0.10); }
+.pie-creditos { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: rgba(255, 255, 255, 0.62); }
+
+.autor-portada { margin: 24px 0 0; font-size: 14px; color: rgba(255, 255, 255, 0.70); }
+.autor-portada b { color: #fff; font-weight: 600; }
+.autor-portada a { color: #fff; text-decoration-color: rgba(255, 255, 255, 0.4); }
 
 /* --- Pantallas pequeñas ------------------------------------------------------------------- */
 
@@ -626,6 +643,7 @@ code, .mono {
 }
 
 @media (max-width: 760px) {
+  .pie-rejilla { grid-template-columns: minmax(0, 1fr); }
   .cifras { grid-template-columns: 1fr 1fr; }
   .cifra-valor { font-size: 26px; }
   .portada-cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 0; }

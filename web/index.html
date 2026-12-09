@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mini LLM en español · cómo se construyó</title>
+<meta name="author" content="Jasef Huachambe">
 <meta name="description" content="Un modelo de lenguaje tipo GPT construido desde cero con PyTorch y entrenado con 67 novelas españolas. Explicación visual de cada etapa.">
-<link rel="stylesheet" href="estilos.css?v=17">
+<link rel="stylesheet" href="estilos.css?v=18">
 <script>document.documentElement.className = "js";</script>
 </head>
 <body>
@@ -40,6 +41,7 @@
         <a class="accion principal" href="#etapa-1">Recorrer las etapas <span aria-hidden="true">↓</span></a>
         <a class="accion" href="#probar">Probarlo en tu equipo</a>
       </div>
+      <p class="autor-portada">Por <b>Jasef Huachambe</b> · <a href="https://www.linkedin.com/in/jasef-huachambe/" rel="author">LinkedIn</a> · <a href="https://github.com/Jasef21">GitHub</a></p>
     </div>
 
     <section class="escritura" aria-label="Texto escrito por el modelo">
@@ -445,13 +447,25 @@ python -m venv .venv
 </main>
 
 <footer class="pie">
-  <div class="contenedor">
-    Proyecto de aprendizaje de Jasef21 · Código en <a href="https://github.com/Jasef21/mini-llm-espanol">github.com/Jasef21/mini-llm-espanol</a> · Textos del <a href="https://www.gutenberg.org/">Proyecto Gutenberg</a>, de dominio público en Estados Unidos.
+  <div class="contenedor pie-rejilla">
+    <div class="pie-autor">
+      <span class="pie-etiqueta">Hecho por</span>
+      <strong>Jasef Huachambe</strong>
+      <span>Proyecto de aprendizaje: un LLM construido desde cero para entender cómo funciona por dentro.</span>
+      <div class="pie-enlaces">
+        <a class="pie-boton" href="https://www.linkedin.com/in/jasef-huachambe/" rel="author">LinkedIn</a>
+        <a class="pie-boton" href="https://github.com/Jasef21">GitHub</a>
+      </div>
+    </div>
+    <div class="pie-creditos">
+      <span>Código en <a href="https://github.com/Jasef21/mini-llm-espanol">github.com/Jasef21/mini-llm-espanol</a>, con licencia MIT.</span>
+      <span>Textos del <a href="https://www.gutenberg.org/">Proyecto Gutenberg</a>, de dominio público en Estados Unidos.</span>
+    </div>
   </div>
 </footer>
 
 <div class="tooltip" id="tooltip" role="tooltip"></div>
-<script src="datos.js?v=17"></script>
-<script src="sitio.js?v=17"></script>
+<script src="datos.js?v=18"></script>
+<script src="sitio.js?v=18"></script>
 </body>
 </html>

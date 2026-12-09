@@ -1,10 +1,26 @@
 # Mini LLM en español
 
-Un modelo de lenguaje tipo GPT construido desde cero, con fines de aprendizaje, y entrenado con 67 novelas españolas de 1870 a 1920 del Proyecto Gutenberg.
+Un modelo de lenguaje tipo GPT construido desde cero con PyTorch y entrenado en una laptop con 67 novelas españolas de 1870 a 1920 del Proyecto Gutenberg. Es un proyecto de aprendizaje: cada pieza se escribe a mano y cada decisión se mide.
 
-Solo se usa PyTorch. Las piezas propias de un LLM se escriben a mano: la limpieza de datos, el tokenizador BPE, el Transformer, el entrenamiento y la generación de texto. Cada etapa tiene un documento en `docs/` con los resultados, las decisiones tomadas y los conceptos que explica.
+**[Ver la explicación visual de cada etapa](https://jasef21.github.io/mini-llm-espanol/)**
 
-**Explicación visual de cada etapa:** https://jasef21.github.io/mini-llm-espanol/
+[![Portada del sitio: el modelo escribe un texto token por token](docs/img/sitio-portada.jpg)](https://jasef21.github.io/mini-llm-espanol/)
+
+## En resumen
+
+| | |
+|---|---|
+| **Modelo** | Transformer de 6 bloques, 12,3 millones de parámetros, contexto de 256 tokens |
+| **Resultado** | Perplejidad 29 en texto que nunca vio (al azar sería 4 096) |
+| **Entrenamiento** | 19 minutos en una laptop con una RTX 4050 de 6 GB |
+| **Uso** | Demo web y API con Gradio; escribe 200 tokens en 1,6 s en CPU |
+| **Publicación** | Sitio en GitHub Pages que se actualiza solo con cada push (GitHub Actions) |
+
+**Construido desde cero:** limpieza del corpus, tokenizador BPE de 4 096 tokens, Transformer (atención con varias cabezas, MLP, conexiones residuales y normalización), ciclo de entrenamiento con precisión mixta y puntos de control, y generación con temperatura, top-k, top-p y caché KV.
+
+**Tecnologías:** Python 3.12, PyTorch, Gradio, safetensors, GitHub Actions y GitHub Pages.
+
+Cada etapa tiene un documento en `docs/` con los resultados, las decisiones tomadas y los conceptos que explica.
 
 ## Ejemplo
 
@@ -27,7 +43,9 @@ El modelo aprendió el estilo y los personajes de las novelas, pero no las copia
 
 La perplejidad indica entre cuántos tokens duda el modelo, en promedio, al predecir el siguiente. Cuanto más baja, mejor.
 
-El modelo final tiene 12,3 millones de parámetros, 6 bloques, 6 cabezas de atención, embeddings de 384 dimensiones y un contexto de 256 tokens. Se entrenó en 19 minutos en una laptop con una RTX 4050 de 6 GB.
+![Pérdida en validación durante el entrenamiento: el modelo de 6 bloques termina por debajo del de 1 bloque](docs/img/sitio-entrenamiento.png)
+
+Arquitectura del modelo final: 6 bloques, 6 cabezas de atención, embeddings de 384 dimensiones y un contexto de 256 tokens.
 
 ## Etapas
 
@@ -42,6 +60,10 @@ El modelo final tiene 12,3 millones de parámetros, 6 bloques, 6 cabezas de aten
 | 7. Publicación | README, licencia y repositorio público | este README |
 | 8. Demo y API | Pesos en safetensors, página web con Gradio y API | [etapa-08](docs/etapa-08.md) |
 | 9. Sitio | Explicación visual de cada etapa, publicada en GitHub Pages | [etapa-09](docs/etapa-09.md) |
+
+En el sitio, cada etapa se puede explorar. Por ejemplo, el mapa de atención muestra a qué palabras anteriores mira el modelo para predecir la siguiente:
+
+![Mapa de atención sobre la frase «La señora entró en la casa y, al ver el desorden, ella»](docs/img/sitio-atencion.png)
 
 ## Cómo reproducirlo
 
@@ -113,6 +135,10 @@ demo/       página web con Gradio y ejemplo de uso de la API
 docs/       un documento por etapa, con gráficos
 web/        sitio que explica el proyecto (GitHub Pages)
 ```
+
+## Autor
+
+Jasef Huachambe · [LinkedIn](https://www.linkedin.com/in/jasef-huachambe/) · [GitHub](https://github.com/Jasef21)
 
 ## Datos y licencia
 
